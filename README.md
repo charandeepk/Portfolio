@@ -51,7 +51,7 @@ Three services, each with a free plan. Sign in to all of them with GitHub.
    - `DATABASE_URL`: the string from Neon
    - `Owner__PasswordHash`: the line printed by the `hash-password` command above
    - `ASPNETCORE_FORWARDEDHEADERS_ENABLED`: `true`
-3. **This repository:** in `vercel.json`, replace `YOUR-API` with the address Render gave you, and push.
+3. **This repository:** `vercel.json` holds the Render address, `portfolio-j73c.onrender.com`. Change it there if the API moves.
 4. **Vercel:** import this repository. `vercel.json` already holds the build settings.
 
 Vercel passes `/api` requests on to Render, so the browser sees one site. It also keeps a copy of the public project list and refreshes it in the background, so visitors see projects even while Render sleeps. If there is no copy yet, the site shows the projects in `web/src/starter.ts` until the API answers.
