@@ -1,30 +1,43 @@
 import { useState } from 'react';
-import { history, kaplan, ownWork, person } from './content';
+import { earlier, kaplan, ownWork, person } from './content';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { Projects } from './Projects';
+import { Resume } from './Resume';
 
-function Work() {
+function Experience() {
   return (
-    <section className="work" id="work">
-      <div className="lead">
-        <h2>At Kaplan, I help keep more than twelve enterprise websites running</h2>
-        <p>They are higher education websites that our team manages together. I build features for them and deploy those features to production.</p>
-      </div>
-      <div className="flow" role="img" aria-label="Content from Contentful passes through REST APIs to a portfolio of more than twelve websites">
-        <p><b>Contentful</b>Editors write here</p>
-        <i />
-        <p className="mid"><b>REST APIs</b>ASP.NET Core on Azure</p>
-        <i />
-        <div>{Array.from({ length: 12 }, (_, i) => <span key={i} />)}<p><b>12+ websites</b>Built with Angular</p></div>
-      </div>
-      <div className="own">
-        <h3>Features I built, live at Kaplan</h3>
-        <dl>{ownWork.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd>{f.result && <dd className="result">{f.result}</dd>}</div>)}</dl>
-      </div>
-      <dl className="duties">{kaplan.map((k) => <div key={k.title}><dt>{k.title}</dt><dd>{k.text}</dd></div>)}</dl>
-      <p className="award"><b>Star Employee of the Month</b> in the first month on the team, for picking up the codebase quickly and delivering high-quality work.</p>
-      <ol className="history">{history.map((h) => <li key={h.what}><span>{h.when}</span><b>{h.what}</b><span>{h.where}</span></li>)}</ol>
+    <section className="experience" id="experience">
+      <h2>Experience</h2>
+      <article className="job now" id="work">
+        <header>
+          <p className="when">Sep 2025 – now</p>
+          <h3>Software Engineer 1</h3>
+          <p className="where">Kaplan</p>
+          <p className="award"><b>Star Employee of the Month</b> in the first month on the team, for picking up the codebase quickly and delivering high-quality work.</p>
+        </header>
+        <div className="detail">
+          <p className="lead">I help keep more than twelve enterprise websites running. They are higher education websites that our team manages together. I build features for them and deploy those features to production.</p>
+          <div className="own">
+            <h4>Features I built, live at Kaplan</h4>
+            <dl>{ownWork.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd>{f.result && <dd className="result">{f.result}</dd>}</div>)}</dl>
+          </div>
+          <dl className="duties">{kaplan.map((k) => <div key={k.title}><dt>{k.title}</dt><dd>{k.text}</dd></div>)}</dl>
+          <div className="flow" role="img" aria-label="Content from Contentful passes through REST APIs to a portfolio of more than twelve websites">
+            <p><b>Contentful</b>Editors write here</p>
+            <i />
+            <p className="mid"><b>REST APIs</b>ASP.NET Core on Azure</p>
+            <i />
+            <div>{Array.from({ length: 12 }, (_, i) => <span key={i} />)}<p><b>12+ websites</b>Built with Angular</p></div>
+          </div>
+        </div>
+      </article>
+      {earlier.map((e) => (
+        <article className="job" key={e.id}>
+          <header><p className="when">{e.when}</p><h3>{e.what}</h3><p className="where">{e.where}</p></header>
+          <div className="detail"><p className="lead">{e.text}</p>{e.link && <p><a href={e.link.href}>{e.link.label}</a></p>}</div>
+        </article>
+      ))}
     </section>
   );
 }
@@ -43,7 +56,7 @@ function Built() {
   );
 }
 
-function Contact() {
+function Contact({ showResume }: { showResume: () => void }) {
   const [copied, setCopied] = useState('');
   const copy = () => navigator.clipboard.writeText(person.email).then(() => setCopied('Copied'), () => setCopied('Select the address to copy it'));
   return (
@@ -52,6 +65,7 @@ function Contact() {
       <a className="email" href={`mailto:${person.email}`}>{person.email.split('@')[0]}<wbr />@{person.email.split('@')[1]}</a>
       <p className="actions">
         <button className="button" onClick={copy}>Copy email address</button>
+        <button className="button line" onClick={showResume}>View resume</button>
         <a className="button line" href={person.linkedin}>LinkedIn</a>
         {person.github && <a className="button line" href={person.github}>GitHub</a>}
         <span role="status">{copied}</span>
@@ -61,4 +75,16 @@ function Contact() {
   );
 }
 
-export const App = () => <><Header /><Hero /><main><Work /><Projects /><Built /></main><Contact /></>;
+export function App() {
+  const [resume, setResume] = useState(false);
+  const show = () => setResume(true);
+  return (
+    <>
+      <Header showResume={show} />
+      <Hero showResume={show} />
+      <main><Experience /><Projects /><Built /></main>
+      <Contact showResume={show} />
+      {resume && <Resume close={() => setResume(false)} />}
+    </>
+  );
+}

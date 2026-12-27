@@ -29,8 +29,18 @@ export const ownWork = {
   ],
 };
 
-export const history = [
-  { when: 'Sep 2025 – now', what: 'Software Engineer 1', where: 'Kaplan' },
-  { when: 'Feb – May 2025', what: 'Data Science Intern', where: 'Prinston Smart Technologies' },
-  { when: '2025', what: 'B.Tech, Computer Science and Engineering', where: 'New Horizon College of Engineering, GPA 8.91' },
+/** Shown under the Kaplan role, newest first. */
+export const earlier = [
+  {
+    id: 'internship', when: 'Feb – May 2025', what: 'Data Science Intern', where: 'Prinston Smart Technologies',
+    text: 'I developed and deployed machine learning models for early prediction of heart disease and diabetes, and built an interactive Streamlit app that explains each prediction. It runs in Docker.',
+    link: { label: 'See the project', href: '#projects' },
+  },
+  {
+    id: 'education', when: 'Graduated 2025', what: 'B.Tech', where: 'New Horizon College of Engineering',
+    text: 'Computer Science and Engineering. GPA 8.91.',
+  },
 ];
+
+/** To update the resume, replace both files in web/public/resume. The image is what visitors preview. */
+export const resume = { pdf: 'resume/Charandeep-K-resume.pdf', image: 'resume/resume.webp' };
