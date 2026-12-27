@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { history, kaplan, person, websites } from './content';
+import { history, kaplan, ownWork, person, websites } from './content';
 import { Hero } from './Hero';
 import { Projects } from './Projects';
 
@@ -13,6 +13,11 @@ function Work() {
         <p className="mid"><b>REST APIs</b>ASP.NET Core on Azure</p>
         <i />
         <div>{Array.from({ length: 12 }, (_, i) => <span key={i} />)}<p><b>12+ websites</b>Built with Angular</p></div>
+      </div>
+      <div className="own">
+        <h3>Built entirely by me, live at Kaplan</h3>
+        <dl>{ownWork.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd></div>)}</dl>
+        <a className="button hot" href={ownWork.url} rel="noopener">See them on the live page</a>
       </div>
       <div className="sites">
         <h3>Websites I work on</h3>

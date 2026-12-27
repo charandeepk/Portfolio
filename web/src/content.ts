@@ -21,6 +21,15 @@ export const kaplan = [
   { title: 'Working with people', text: 'Day-to-day work with developers, QA engineers, marketing teams and business stakeholders.' },
 ];
 
+/** Features built entirely by Charandeep, on a live Kaplan page. */
+export const ownWork = {
+  url: 'https://go.kaplan.com/eab/partnerships/jmhuber',
+  features: [
+    { name: 'Chatbot', text: 'The chat on Kaplan’s education benefits page, where employees of a partner company find out about online programs.' },
+    { name: 'Digital catalog', text: 'The catalog on the same page, built from start to finish.' },
+  ],
+};
+
 /** Websites the Kaplan team manages. The page says this is shared work, so keep that wording if you edit it. */
 export const websites = [
   { school: 'Purdue Global', links: [
