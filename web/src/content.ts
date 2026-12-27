@@ -21,31 +21,13 @@ export const kaplan = [
   { title: 'Working with people', text: 'Day-to-day work with developers, QA engineers, marketing teams and business stakeholders.' },
 ];
 
-/** Charandeep's own features on a live Kaplan page. The catalog is entirely their work. For the chatbot, they built and integrated the frontend, not the AI behind it. */
+/** Charandeep's own features live at Kaplan. The catalog is entirely their work. For the chatbot, they built and integrated the frontend, not the AI behind it. */
 export const ownWork = {
-  url: 'https://go.kaplan.com/eab/partnerships/jmhuber',
   features: [
-    { name: 'AI chatbot', text: 'I built the chat interface and integrated it into Kaplan’s education benefits page, where employees of a partner company find out about online programs.', result: '' },
+    { name: 'AI chatbot', text: 'I built the chat interface and integrated it into a live page where visitors find out about online programs.', result: '' },
     { name: 'Digital catalog', text: 'I built the catalog on the same page from start to finish.', result: 'It brought in more leads and raised conversion rates.' },
   ],
 };
-
-/** Websites the Kaplan team manages. The page says this is shared work, so keep that wording if you edit it. */
-export const websites = [
-  { school: 'Purdue Global', links: [
-    ['Main website', 'https://www.purdueglobal.edu/'],
-    ['Online degrees', 'https://onlinedegrees.purdue.edu/purdue-global/'],
-    ['Program information', 'https://apply.purdueglobal.edu/programs'],
-    ['Nextlink', 'https://go.purdueglobal.edu/osp/nextlink/'],
-  ] },
-  { school: 'Wake Forest University', links: [
-    ['School of Business', 'https://business.wfu.edu/'],
-    ['School of Professional Studies', 'https://sps.wfu.edu/'],
-  ] },
-  { school: 'UMass Global', links: [['Main website', 'https://www.umassglobal.edu/']] },
-  { school: 'Lynn University', links: [['Online degrees', 'https://online.lynn.edu/']] },
-  { school: 'Creighton University', links: [['Degrees and programs', 'https://www.creighton.edu/academics/degrees-programs']] },
-];
 
 export const history = [
   { when: 'Sep 2025 – now', what: 'Software Engineer 1', where: 'Kaplan' },

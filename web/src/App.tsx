@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { history, kaplan, ownWork, person, websites } from './content';
+import { history, kaplan, ownWork, person } from './content';
 import { Hero } from './Hero';
 import { Projects } from './Projects';
 
 function Work() {
   return (
     <section className="work" id="work">
-      <h2>At Kaplan, I help keep more than twelve enterprise websites running</h2>
+      <div className="lead">
+        <h2>At Kaplan, I help keep more than twelve enterprise websites running</h2>
+        <p>They are higher education websites that our team manages together. I build features for them and deploy those features to production.</p>
+      </div>
       <div className="flow" role="img" aria-label="Content from Contentful passes through REST APIs to a portfolio of more than twelve websites">
         <p><b>Contentful</b>Editors write here</p>
         <i />
@@ -17,14 +20,6 @@ function Work() {
       <div className="own">
         <h3>Features I built, live at Kaplan</h3>
         <dl>{ownWork.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd>{f.result && <dd className="result">{f.result}</dd>}</div>)}</dl>
-        <a className="button hot" href={ownWork.url} rel="noopener">See them on the live page</a>
-      </div>
-      <div className="sites">
-        <h3>Websites I work on</h3>
-        <p>The Kaplan team manages these together. I have built features for them and deployed those features to production.</p>
-        <ul>{websites.map((w) => (
-          <li key={w.school}><b>{w.school}</b><span>{w.links.map(([name, url]) => <a key={url} href={url} rel="noopener">{name}</a>)}</span></li>
-        ))}</ul>
       </div>
       <dl className="duties">{kaplan.map((k) => <div key={k.title}><dt>{k.title}</dt><dd>{k.text}</dd></div>)}</dl>
       <p className="award"><b>Star Employee of the Month</b> in the first month on the team, for picking up the codebase quickly and delivering high-quality work.</p>
