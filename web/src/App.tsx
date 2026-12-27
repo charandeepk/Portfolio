@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { earlier, kaplan, ownWork, person } from './content';
+import { award, earlier, education, kaplan, ownWork, person } from './content';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { Projects } from './Projects';
@@ -14,7 +14,7 @@ function Experience() {
           <p className="when">Sep 2025 – now</p>
           <h3>Software Engineer 1</h3>
           <p className="where">Kaplan</p>
-          <p className="award"><b>Star Employee of the Month</b> in the first month on the team, for picking up the codebase quickly and delivering high-quality work.</p>
+          <p className="praise">Named <b>Star Employee of the Month</b> in the first month on the team, for picking up the codebase quickly and delivering high-quality work.</p>
         </header>
         <div className="detail">
           <p className="lead">I help keep more than twelve enterprise websites running. They are higher education websites that our team manages together. I build features for them and deploy those features to production.</p>
@@ -38,6 +38,27 @@ function Experience() {
           <div className="detail"><p className="lead">{e.text}</p>{e.link && <p><a href={e.link.href}>{e.link.label}</a></p>}</div>
         </article>
       ))}
+    </section>
+  );
+}
+
+function Award() {
+  return (
+    <section className="award" aria-labelledby="award-title">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6l16.5 35 38.5 4.700-28.400 26.300 7.500 38L60 91.200 25.900 110l7.500-38L5 45.700 43.500 41z" /></svg>
+      <h2 id="award-title">{award.title}</h2>
+      <p><b>{award.when}</b>{award.where}</p>
+    </section>
+  );
+}
+
+function Education() {
+  return (
+    <section className="education" id="education">
+      <h2>Education</h2>
+      <ul>{education.map((e) => (
+        <li key={e.what}><b className="year">{e.year}</b><div><h3>{e.what}</h3><p>{e.where}</p></div><p className="gpa"><b>{e.gpa}</b>GPA</p></li>
+      ))}</ul>
     </section>
   );
 }
@@ -82,7 +103,7 @@ export function App() {
     <>
       <Header showResume={show} />
       <Hero showResume={show} />
-      <main><Experience /><Projects /><Built /></main>
+      <main><Experience /><Award /><Projects /><Education /><Built /></main>
       <Contact showResume={show} />
       {resume && <Resume close={() => setResume(false)} />}
     </>

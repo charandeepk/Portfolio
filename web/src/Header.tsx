@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { person } from './content';
 
-const links = [['experience', 'Experience'], ['projects', 'Projects'], ['contact', 'Contact']];
+const links = [['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['contact', 'Contact']];
 
 /** The banner that stays at the top of every screen. It marks the section being read. */
 export function Header({ showResume }: { showResume: () => void }) {

@@ -36,10 +36,14 @@ export const earlier = [
     text: 'I developed and deployed machine learning models for early prediction of heart disease and diabetes, and built an interactive Streamlit app that explains each prediction. It runs in Docker.',
     link: { label: 'See the project', href: '#projects' },
   },
-  {
-    id: 'education', when: 'Graduated 2025', what: 'B.Tech', where: 'New Horizon College of Engineering',
-    text: 'Computer Science and Engineering. GPA 8.91.',
-  },
+];
+
+export const award = { title: 'Star Employee of the Month', where: 'Kaplan', when: 'July' };
+
+export const education = [
+  { what: 'B.Tech, Computer Science and Engineering', where: 'New Horizon College of Engineering', year: '2025', gpa: '8.91' },
+  { what: 'HSC KSEEB, Physics, Chemistry and Mathematics', where: 'Narayana College', year: '2021', gpa: '9.13' },
+  { what: 'SSC CBSE', where: 'Nandi International School', year: '2019', gpa: '8.30' },
 ];
 
 /** To update the resume, replace both files in web/public/resume. The image is what visitors preview. */
