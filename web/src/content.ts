@@ -21,12 +21,13 @@ export const kaplan = [
   { title: 'Working with people', text: 'Day-to-day work with developers, QA engineers, marketing teams and business stakeholders.' },
 ];
 
-/** Features built entirely by Charandeep, on a live Kaplan page. */
+/** Charandeep's own features on a live Kaplan page. The catalog is entirely their work. For the chatbot, they built and integrated the frontend, not the AI behind it. */
 export const ownWork = {
   url: 'https://go.kaplan.com/eab/partnerships/jmhuber',
+  result: 'They brought in more leads and raised conversion rates.',
   features: [
-    { name: 'Chatbot', text: 'The chat on Kaplan’s education benefits page, where employees of a partner company find out about online programs.' },
-    { name: 'Digital catalog', text: 'The catalog on the same page, built from start to finish.' },
+    { name: 'AI chatbot', text: 'I built the chat interface and integrated it into Kaplan’s education benefits page, where employees of a partner company find out about online programs.' },
+    { name: 'Digital catalog', text: 'I built the catalog on the same page from start to finish.' },
   ],
 };
 

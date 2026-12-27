@@ -15,8 +15,9 @@ function Work() {
         <div>{Array.from({ length: 12 }, (_, i) => <span key={i} />)}<p><b>12+ websites</b>Built with Angular</p></div>
       </div>
       <div className="own">
-        <h3>Built entirely by me, live at Kaplan</h3>
+        <h3>Features I built, live at Kaplan</h3>
         <dl>{ownWork.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd></div>)}</dl>
+        <p className="result">{ownWork.result}</p>
         <a className="button hot" href={ownWork.url} rel="noopener">See them on the live page</a>
       </div>
       <div className="sites">
