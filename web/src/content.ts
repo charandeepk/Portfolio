@@ -8,7 +8,7 @@ export const person = {
 };
 
 export const layers = [
-  { name: 'Interface', tools: 'Angular, TypeScript, JavaScript, HTML, CSS' },
+  { name: 'Interface', tools: 'React, Angular, TypeScript, JavaScript, HTML, CSS' },
   { name: 'Services', tools: 'ASP.NET Core, C#, REST APIs, Java' },
   { name: 'Data', tools: 'SQL Server, PostgreSQL, MySQL, Contentful' },
   { name: 'Delivery', tools: 'Azure, Docker, GitHub Actions' },
@@ -16,9 +16,26 @@ export const layers = [
 
 export const kaplan = [
   { title: 'Features and fixes', text: 'New features, enhancements, bug fixes and hot fixes, planned in two-week sprints.' },
-  { title: 'Content integration', text: 'REST APIs connected to the Contentful headless CMS, so pages are driven by content.' },
+  { title: 'React apps in Contentful', text: 'Custom React apps built in Contentful, the headless CMS, with REST APIs that bring its content to the websites.' },
   { title: 'Azure delivery', text: 'Deploying and running the applications on Microsoft Azure across several environments.' },
   { title: 'Working with people', text: 'Day-to-day work with developers, QA engineers, marketing teams and business stakeholders.' },
+];
+
+/** Websites the Kaplan team manages. The page says this is shared work, so keep that wording if you edit it. */
+export const websites = [
+  { school: 'Purdue Global', links: [
+    ['Main website', 'https://www.purdueglobal.edu/'],
+    ['Online degrees', 'https://onlinedegrees.purdue.edu/purdue-global/'],
+    ['Program information', 'https://apply.purdueglobal.edu/programs'],
+    ['Nextlink', 'https://go.purdueglobal.edu/osp/nextlink/'],
+  ] },
+  { school: 'Wake Forest University', links: [
+    ['School of Business', 'https://business.wfu.edu/'],
+    ['School of Professional Studies', 'https://sps.wfu.edu/'],
+  ] },
+  { school: 'UMass Global', links: [['Main website', 'https://www.umassglobal.edu/']] },
+  { school: 'Lynn University', links: [['Online degrees', 'https://online.lynn.edu/']] },
+  { school: 'Creighton University', links: [['Degrees and programs', 'https://www.creighton.edu/academics/degrees-programs']] },
 ];
 
 export const history = [

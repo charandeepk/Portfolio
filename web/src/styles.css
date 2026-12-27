@@ -61,6 +61,11 @@ canvas:active { cursor: grabbing; }
 .flow span { aspect-ratio: 4 / 3; border-radius: 4px; background: linear-gradient(var(--hot) 45%, var(--bone) 45%); }
 .flow span:nth-child(3n+2) { background: linear-gradient(var(--ink) 45%, var(--bone) 45%); }
 .flow div p { grid-column: 1 / -1; }
+.sites > p { margin-top: 10px; max-width: 60ch; color: var(--soft); }
+.sites ul { margin-top: 24px; border-bottom: 2px solid var(--ink); }
+.sites li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 4px 24px; padding-block: 14px; border-top: 2px solid var(--ink); }
+.sites b { font: 750 clamp(20px, 2.4vw, 30px)/1.15 var(--display); font-stretch: 122%; }
+.sites span { display: flex; flex-wrap: wrap; gap: 0 24px; } .sites a { padding-block: 9px; font-weight: 600; } .sites a:hover { background: var(--hot); }
 .duties, .built dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px 32px; }
 dt { font-weight: 700; font-size: 19px; margin-bottom: 6px; } dd { color: var(--soft); }
 .award { padding: clamp(22px, 3vw, 36px); background: var(--hot); border-radius: 8px; font-size: clamp(18px, 2vw, 22px); line-height: 1.4; }
@@ -130,6 +135,6 @@ dialog { color: var(--ink); border: 0; padding: 0; } dialog::backdrop { backgrou
   .stage li button { padding: 6px 0 0; margin: 0; border-top: 2px solid; border-radius: 0; height: 100%; vertical-align: top; }
   .stage li button { display: flex; flex-direction: column; }
   .trace { grid-row: 3; } .trace .button { width: 100%; }
-  .history li { grid-template-columns: 1fr; }
+  .history li, .sites li { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }

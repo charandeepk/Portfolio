@@ -51,7 +51,7 @@ export function Hero() {
       </nav>
       <div className="intro">
         <h1>Full stack developer, from the screen to the server</h1>
-        <p>I’m {person.name}. I build and run web applications with Angular, ASP.NET Core and Azure, and support production releases every week at Kaplan in Bangalore.</p>
+        <p>I’m {person.name}. I build and run web applications with React, Angular, ASP.NET Core and Azure, and support production releases every week at Kaplan in Bangalore.</p>
         <p className="actions"><a className="button" href="#projects">See projects</a><a className="button line" href="#contact">Get in touch</a></p>
       </div>
       <div className={failed ? 'stage flat' : 'stage'}>

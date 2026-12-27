@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { history, kaplan, person } from './content';
+import { history, kaplan, person, websites } from './content';
 import { Hero } from './Hero';
 import { Projects } from './Projects';
 
@@ -13,6 +13,13 @@ function Work() {
         <p className="mid"><b>REST APIs</b>ASP.NET Core on Azure</p>
         <i />
         <div>{Array.from({ length: 12 }, (_, i) => <span key={i} />)}<p><b>12+ websites</b>Built with Angular</p></div>
+      </div>
+      <div className="sites">
+        <h3>Websites I work on</h3>
+        <p>The Kaplan team manages these together. I have built features for them and deployed those features to production.</p>
+        <ul>{websites.map((w) => (
+          <li key={w.school}><b>{w.school}</b><span>{w.links.map(([name, url]) => <a key={url} href={url} rel="noopener">{name}</a>)}</span></li>
+        ))}</ul>
       </div>
       <dl className="duties">{kaplan.map((k) => <div key={k.title}><dt>{k.title}</dt><dd>{k.text}</dd></div>)}</dl>
       <p className="award"><b>Star Employee of the Month</b> in the first month on the team, for picking up the codebase quickly and delivering high-quality work.</p>
