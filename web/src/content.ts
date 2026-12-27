@@ -38,7 +38,15 @@ export const earlier = [
   },
 ];
 
-export const award = { title: 'Star Employee of the Month', where: 'Kaplan', when: 'July' };
+/** Two separate awards at Kaplan. The texts are summaries, not quotes. */
+export const awards = [
+  {
+    when: 'July',
+    reason: 'For commitment and ownership in updating the Program Finder across all marketing sites, from working with business stakeholders and giving demos to delivering it with good quality.',
+    also: 'Also for quickly fixing many bugs in an internal Angular tool, and for several enhancements across the sites.',
+  },
+  { when: 'First month on the team', reason: 'For picking up the codebase quickly and delivering high-quality work.', also: '' },
+];
 
 export const education = [
   { what: 'B.Tech, Computer Science and Engineering', where: 'New Horizon College of Engineering', year: '2025', gpa: '8.91' },
