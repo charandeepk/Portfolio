@@ -1,0 +1,149 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Portfolio.Api;
+
+namespace Portfolio.Api.Tests;
+
+/// <summary>Each test gets its own server and its own empty database.</summary>
+public sealed class ApiTests : IDisposable
+{
+    const string Password = "correct horse battery";
+    readonly string dir = Directory.CreateTempSubdirectory("portfolio-tests").FullName;
+    readonly WebApplicationFactory<Program> server;
+    readonly GitHubStub github = new();
+
+    public ApiTests() => server = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
+        .UseSetting("Data:Directory", dir)
+        .UseSetting("Owner:PasswordHash", new PasswordHasher<string>().HashPassword("owner", Password))
+        .ConfigureServices(s => s.AddHttpClient<GitHubImport>().ConfigurePrimaryHttpMessageHandler(() => github)));
+
+    public void Dispose() { server.Dispose(); Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); Directory.Delete(dir, true); }
+
+    HttpClient Visitor() => server.CreateClient(new() { BaseAddress = new("https://localhost") });
+    async Task<HttpClient> Owner()
+    {
+        var c = Visitor();
+        (await c.PostAsJsonAsync("/api/session", new { password = Password })).EnsureSuccessStatusCode();
+        return c;
+    }
+    static object Valid(string name = "Queue", bool published = true) =>
+        new { name, summary = "A job queue.", stack = new[] { "C#" }, period = "2026", repoUrl = "https://github.com/a/b", published };
+    static Task<List<Project>?> List(HttpClient c) => c.GetFromJsonAsync<List<Project>>("/api/projects");
+
+    [Fact]
+    public async Task A_new_database_holds_the_resume_projects_in_order() =>
+        Assert.Equal(["Financial fraud detection", "Early disease prediction"], (await List(Visitor()))!.Select(p => p.Name));
+
+    [Fact]
+    public async Task Visitors_cannot_change_anything()
+    {
+        var c = Visitor();
+        var id = (await List(c))![0].Id;
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.PostAsJsonAsync("/api/projects", Valid())).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.PutAsJsonAsync($"/api/projects/{id}", Valid())).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.DeleteAsync($"/api/projects/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.PutAsJsonAsync("/api/projects/order", new[] { id })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/api/github?url=github.com/a/b")).StatusCode);
+        Assert.Equal(2, (await List(c))!.Count);
+    }
+
+    [Fact]
+    public async Task Owner_can_add_edit_reorder_and_delete()
+    {
+        var c = await Owner();
+        var made = await (await c.PostAsJsonAsync("/api/projects", Valid())).Content.ReadFromJsonAsync<Project>();
+        Assert.Equal("Queue", (await List(Visitor()))!.Last().Name);
+
+        (await c.PutAsJsonAsync($"/api/projects/{made!.Id}", Valid("Job queue"))).EnsureSuccessStatusCode();
+        var ids = (await List(c))!.Select(p => p.Id).Reverse().ToList();
+        (await c.PutAsJsonAsync("/api/projects/order", ids)).EnsureSuccessStatusCode();
+        Assert.Equal("Job queue", (await List(Visitor()))!.First().Name);
+
+        (await c.DeleteAsync($"/api/projects/{made.Id}")).EnsureSuccessStatusCode();
+        Assert.Equal(2, (await List(Visitor()))!.Count);
+    }
+
+    [Fact]
+    public async Task Drafts_are_hidden_from_visitors()
+    {
+        var c = await Owner();
+        (await c.PostAsJsonAsync("/api/projects", Valid("Secret", published: false))).EnsureSuccessStatusCode();
+        Assert.Contains(await List(c) ?? [], p => p.Name == "Secret");
+        Assert.DoesNotContain(await List(Visitor()) ?? [], p => p.Name == "Secret");
+    }
+
+    [Theory]
+    [InlineData("", "ok", "https://a.com", "name")]
+    [InlineData("ok", " ", "https://a.com", "summary")]
+    [InlineData("ok", "ok", "javascript:alert(1)", "repoUrl")]
+    [InlineData("ok", "ok", "http://a.com", "repoUrl")]
+    public async Task Bad_input_is_refused_with_the_field_named(string name, string summary, string repoUrl, string field)
+    {
+        var r = await (await Owner()).PostAsJsonAsync("/api/projects", new { name, summary, repoUrl });
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.True((await r.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errors").TryGetProperty(field, out _));
+    }
+
+    [Fact]
+    public async Task A_stale_order_is_refused() =>
+        Assert.Equal(HttpStatusCode.Conflict, (await (await Owner()).PutAsJsonAsync("/api/projects/order", new[] { Guid.NewGuid() })).StatusCode);
+
+    [Fact]
+    public async Task Wrong_passwords_fail_and_are_limited()
+    {
+        var c = Visitor();
+        for (var i = 0; i < 5; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await c.PostAsJsonAsync("/api/session", new { password = "nope" })).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await c.PostAsJsonAsync("/api/session", new { password = Password })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Signing_out_ends_access()
+    {
+        var c = await Owner();
+        await c.DeleteAsync("/api/session");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.PostAsJsonAsync("/api/projects", Valid())).StatusCode);
+    }
+
+    [Fact]
+    public async Task Import_reads_the_repository()
+    {
+        github.Json = """{"name":"task-board","description":"Kanban","language":"C#","topics":["angular","c#"],"created_at":"2026-02-01T00:00:00Z","homepage":""}""";
+        var repo = await (await Owner()).GetFromJsonAsync<ImportedRepo>("/api/github?url=" + Uri.EscapeDataString("https://github.com/me/task-board"));
+        Assert.Equal("https://api.github.com/repos/me/task-board", github.Asked);
+        Assert.Equal("Task board", repo!.Name);
+        Assert.Equal(["C#", "angular"], repo.Stack);
+        Assert.Equal("2026", repo.Period);
+        Assert.Null(repo.LiveUrl);
+    }
+
+    [Theory]
+    [InlineData("https://github.com/me/app", "me/app")]
+    [InlineData("github.com/me/my.app.git", "me/my.app")]
+    [InlineData("https://github.com/me/app/tree/main", "me/app")]
+    [InlineData("https://github.com/me", null)]
+    [InlineData("https://github.com/me/..", null)]
+    [InlineData("https://evil.com/github.com/me/app", null)]
+    public void Repository_links_are_parsed_strictly(string url, string? expected) =>
+        Assert.Equal(expected, GitHubImport.Parse(url) is var (o, n) ? $"{o}/{n}" : null);
+
+    [Fact]
+    public async Task Unknown_api_routes_are_404_not_the_page() =>
+        Assert.Equal(HttpStatusCode.NotFound, (await Visitor().GetAsync("/api/nope")).StatusCode);
+
+    sealed class GitHubStub : HttpMessageHandler
+    {
+        public string Json = "{}";
+        public string? Asked;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken stop)
+        {
+            Asked = r.RequestUri!.ToString();
+            return Task.FromResult(new HttpResponseMessage { Content = new StringContent(Json) });
+        }
+    }
+}

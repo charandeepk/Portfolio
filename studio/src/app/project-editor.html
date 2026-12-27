@@ -1,0 +1,68 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <header>
+    <h2 id="editor-title">{{ project() ? 'Edit project' : 'Add a project' }}</h2>
+    <button type="button" class="close" (click)="closed.emit()" aria-label="Close the editor">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+    </button>
+  </header>
+
+  <div class="body">
+    <div class="field">
+      <label for="repo">GitHub link</label>
+      <div class="join">
+        <input id="repo" formControlName="repoUrl" type="url" inputmode="url" placeholder="https://github.com/you/project"
+          (keydown.enter)="$event.preventDefault(); fill()" />
+        <button type="button" (click)="fill()" [disabled]="busy() !== ''">{{ busy() === 'import' ? 'Reading…' : 'Fill in' }}</button>
+      </div>
+      <p class="err">{{ error('repoUrl') }}</p>
+    </div>
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" formControlName="name" autocomplete="off" />
+      <p class="err">{{ error('name') }}</p>
+    </div>
+
+    <div class="field">
+      <label for="summary">What it does</label>
+      <textarea id="summary" formControlName="summary" rows="4"></textarea>
+      <p class="err">{{ error('summary') }}</p>
+      <p class="count">{{ form.controls.summary.value.length }} of 400</p>
+    </div>
+
+    <div class="field">
+      <label for="tag">Built with</label>
+      @if (stack().length) {
+        <ul>
+          @for (t of stack(); track t) {
+            <li>{{ t }}<button type="button" (click)="removeTag(t)" [attr.aria-label]="'Remove ' + t">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></li>
+          }
+        </ul>
+      }
+      <input #tagBox id="tag" placeholder="Type one and press Enter" autocomplete="off"
+        (keydown.enter)="$event.preventDefault(); addTag()" (keydown)="$event.key === ',' && addTag($event)" (blur)="addTag()" />
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label for="period">When</label>
+        <input id="period" formControlName="period" placeholder="Jan – Mar 2027" autocomplete="off" />
+        <p class="err">{{ error('period') }}</p>
+      </div>
+      <div class="field">
+        <label for="live">Live link</label>
+        <input id="live" formControlName="liveUrl" type="url" inputmode="url" placeholder="https://" />
+        <p class="err">{{ error('liveUrl') }}</p>
+      </div>
+    </div>
+
+    <label class="check"><input type="checkbox" formControlName="published" /> Show it to visitors</label>
+  </div>
+
+  <footer>
+    <p role="status">{{ message() }}</p>
+    <button type="button" class="quiet" (click)="closed.emit()">Cancel</button>
+    <button type="submit" [disabled]="busy() !== ''">{{ busy() === 'save' ? 'Saving…' : project() ? 'Save changes' : 'Add project' }}</button>
+  </footer>
+</form>

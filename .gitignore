@@ -1,0 +1,11 @@
+node_modules/
+dist/
+bin/
+obj/
+.angular/
+api/wwwroot/
+api/data/
+*.db*
+.env
+web/public/studio/
+web/dist-preview/
