@@ -40,12 +40,8 @@ export const earlier = [
 
 /** Two separate awards at Kaplan. The texts are summaries, not quotes. */
 export const awards = [
-  {
-    when: 'July',
-    reason: 'For commitment and ownership in updating the Program Finder across all marketing sites, from working with business stakeholders and giving demos to delivering it with good quality.',
-    also: 'Also for quickly fixing many bugs in an internal Angular tool, and for several enhancements across the sites.',
-  },
-  { when: 'First month on the team', reason: 'For picking up the codebase quickly and delivering high-quality work.', also: '' },
+  { when: 'July', reason: 'For commitment and ownership in updating the Program Finder across all marketing sites, and for quickly fixing many bugs in an internal Angular tool.' },
+  { when: 'First month on the team', reason: 'For picking up the codebase quickly and delivering high-quality work.' },
 ];
 
 export const education = [

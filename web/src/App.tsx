@@ -14,6 +14,10 @@ function Experience() {
           <p className="when">Sep 2025 – now</p>
           <h3>Software Engineer 1</h3>
           <p className="where">Kaplan</p>
+          <div className="award">
+            <h4>Star Employee of the Month</h4>
+            {awards.map((x) => <p key={x.when}><b>{x.when}</b>{x.reason}</p>)}
+          </div>
         </header>
         <div className="detail">
           <p className="lead">I help keep more than twelve enterprise websites running. They are higher education websites that our team manages together. I build features for them and deploy those features to production.</p>
@@ -37,16 +41,6 @@ function Experience() {
           <div className="detail"><p className="lead">{e.text}</p>{e.link && <p><a href={e.link.href}>{e.link.label}</a></p>}</div>
         </article>
       ))}
-    </section>
-  );
-}
-
-function Award() {
-  return (
-    <section className="award" aria-labelledby="award-title">
-      <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6l16.5 35 38.5 4.700-28.400 26.300 7.500 38L60 91.200 25.900 110l7.500-38L5 45.700 43.500 41z" /></svg>
-      <h2 id="award-title">Star Employee of the Month at Kaplan, twice</h2>
-      <ul>{awards.map((a) => <li key={a.when}><h3>{a.when}</h3><p>{a.reason}</p>{a.also && <p>{a.also}</p>}</li>)}</ul>
     </section>
   );
 }
@@ -102,7 +96,7 @@ export function App() {
     <>
       <Header showResume={show} />
       <Hero showResume={show} />
-      <main><Experience /><Award /><Projects /><Education /><Built /></main>
+      <main><Experience /><Projects /><Education /><Built /></main>
       <Contact showResume={show} />
       {resume && <Resume close={() => setResume(false)} />}
     </>
