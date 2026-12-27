@@ -13,16 +13,25 @@ namespace Portfolio.Api.Tests;
 public sealed class ApiTests : IDisposable
 {
     const string Password = "correct horse battery";
-    readonly string dir = Directory.CreateTempSubdirectory("portfolio-tests").FullName;
+    static readonly string Server = Environment.GetEnvironmentVariable("TEST_DATABASE") ?? "Host=localhost;Username=postgres;Password=postgres";
+    readonly string database = "portfolio_test_" + Guid.NewGuid().ToString("N");
     readonly WebApplicationFactory<Program> server;
     readonly GitHubStub github = new();
 
     public ApiTests() => server = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
-        .UseSetting("Data:Directory", dir)
+        .UseSetting("DATABASE_URL", $"{Server};Database={database}")
         .UseSetting("Owner:PasswordHash", new PasswordHasher<string>().HashPassword("owner", Password))
         .ConfigureServices(s => s.AddHttpClient<GitHubImport>().ConfigurePrimaryHttpMessageHandler(() => github)));
 
-    public void Dispose() { server.Dispose(); Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); Directory.Delete(dir, true); }
+    public void Dispose()
+    {
+        server.Dispose();
+        Npgsql.NpgsqlConnection.ClearAllPools();
+        using var c = new Npgsql.NpgsqlConnection($"{Server};Database=postgres");
+        c.Open();
+        using var drop = new Npgsql.NpgsqlCommand($"DROP DATABASE IF EXISTS {database} WITH (FORCE)", c);
+        drop.ExecuteNonQuery();
+    }
 
     HttpClient Visitor() => server.CreateClient(new() { BaseAddress = new("https://localhost") });
     async Task<HttpClient> Owner()
@@ -73,8 +82,31 @@ public sealed class ApiTests : IDisposable
     {
         var c = await Owner();
         (await c.PostAsJsonAsync("/api/projects", Valid("Secret", published: false))).EnsureSuccessStatusCode();
-        Assert.Contains(await List(c) ?? [], p => p.Name == "Secret");
+        Assert.Contains(await c.GetFromJsonAsync<List<Project>>("/api/owner/projects") ?? [], p => p.Name == "Secret");
         Assert.DoesNotContain(await List(Visitor()) ?? [], p => p.Name == "Secret");
+        // The CDN stores this answer for everyone, so it can't differ for the owner.
+        Assert.DoesNotContain(await List(c) ?? [], p => p.Name == "Secret");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Visitor().GetAsync("/api/owner/projects")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Only_the_public_list_may_be_cached()
+    {
+        var c = await Owner();
+        Assert.True((await c.GetAsync("/api/projects")).Headers.Contains("CDN-Cache-Control"));
+        foreach (var path in new[] { "/api/session", "/api/owner/projects" })
+        {
+            var r = await c.GetAsync(path);
+            Assert.False(r.Headers.Contains("CDN-Cache-Control"));
+            Assert.True(r.Headers.CacheControl!.NoStore);
+        }
+    }
+
+    [Fact]
+    public void Database_links_are_converted()
+    {
+        var c = new Npgsql.NpgsqlConnectionStringBuilder(PortfolioDb.ConnectionString("postgresql://me:p%40ss@db.example.com/site?sslmode=require&channel_binding=require"));
+        Assert.Equal(("db.example.com", 5432, "me", "p@ss", "site", Npgsql.SslMode.VerifyFull), (c.Host, c.Port, c.Username, c.Password, c.Database, c.SslMode));
     }
 
     [Theory]

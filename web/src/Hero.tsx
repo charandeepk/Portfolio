@@ -32,13 +32,15 @@ export function Hero() {
     setBusy(true);
     setResult('Sending…');
     const start = performance.now();
-    const answer = store.list().then(
-      (list) => isPreview
+    const waking = setTimeout(() => setResult('Waking the server. It sleeps when nobody visits, so this can take a minute.'), 3000);
+    const answer = store.session().then(
+      () => isPreview
         ? 'This preview has no server. On the live site this times a real request.'
-        : `The .NET API answered in ${Math.round(performance.now() - start)} ms with ${list.length} projects.`,
+        : `The .NET API answered in ${Math.round(performance.now() - start)} ms.`,
       () => 'The API did not answer.',
     );
     const [text] = await Promise.all([answer, machine.current?.pulse()]);
+    clearTimeout(waking);
     setResult(text);
     setBusy(false);
   }

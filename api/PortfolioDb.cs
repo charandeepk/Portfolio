@@ -1,10 +1,33 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Portfolio.Api;
 
-public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(options)
+public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(options), IDataProtectionKeyContext
 {
     public DbSet<Project> Projects => Set<Project>();
+
+    /// <summary>The keys that protect the sign-in cookie. Free hosts wipe their disk, so they live here.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    /// <summary>Accepts the postgresql:// link that database hosts give out, as well as Npgsql's own format.</summary>
+    public static string ConnectionString(string value)
+    {
+        if (!value.StartsWith("postgres://") && !value.StartsWith("postgresql://")) return value;
+        var link = new Uri(value);
+        var login = link.UserInfo.Split(':', 2);
+        var local = link.IsLoopback;
+        return new NpgsqlConnectionStringBuilder
+        {
+            Host = link.Host,
+            Port = link.Port > 0 ? link.Port : 5432,
+            Database = Uri.UnescapeDataString(link.AbsolutePath.TrimStart('/')),
+            Username = Uri.UnescapeDataString(login[0]),
+            Password = login.Length > 1 ? Uri.UnescapeDataString(login[1]) : null,
+            SslMode = local ? SslMode.Prefer : SslMode.VerifyFull, // hosted databases must prove who they are
+        }.ConnectionString;
+    }
 
     protected override void OnModelCreating(ModelBuilder model) =>
         model.Entity<Project>().HasIndex(p => p.SortOrder);

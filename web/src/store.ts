@@ -10,7 +10,10 @@ export interface Store {
   session(): Promise<Session>;
   signIn(password: string): Promise<void>;
   signOut(): Promise<void>;
+  /** What visitors see. */
   list(): Promise<Project[]>;
+  /** Everything, drafts included. Owner only. */
+  listAll(): Promise<Project[]>;
   add(p: ProjectInput): Promise<unknown>;
   update(id: string, p: ProjectInput): Promise<unknown>;
   remove(id: string): Promise<unknown>;
@@ -45,6 +48,7 @@ const server: Store = {
   signIn: (password) => call('/session', 'POST', { password }),
   signOut: () => call('/session', 'DELETE'),
   list: () => call('/projects'),
+  listAll: () => call('/owner/projects'),
   add: (p) => call('/projects', 'POST', p),
   update: (id, p) => call(`/projects/${id}`, 'PUT', p),
   remove: (id) => call(`/projects/${id}`, 'DELETE'),

@@ -3,6 +3,4 @@
 **/obj
 **/dist*
 **/.angular
-api/data
-api/wwwroot
 .git

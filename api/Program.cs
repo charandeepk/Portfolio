@@ -21,15 +21,18 @@ var builder = WebApplication.CreateBuilder(args);
 if (builder.Configuration["Owner:PasswordHash"] is { Length: > 0 } configured && !Convert.TryFromBase64String(configured, new byte[configured.Length], out _))
     throw new InvalidOperationException("Owner:PasswordHash isn't a hash. Set it to the one line printed by: dotnet run --no-launch-profile -- hash-password \"your password\"");
 var services = builder.Services;
-var dataDir = Path.GetFullPath(builder.Configuration["Data:Directory"] ?? "data", builder.Environment.ContentRootPath);
-Directory.CreateDirectory(dataDir);
+if (builder.Configuration["PORT"] is { Length: > 0 } port) builder.WebHost.UseUrls($"http://0.0.0.0:{port}"); // set by hosts such as Render
 
-services.AddDbContext<PortfolioDb>(o => o.UseSqlite($"Data Source={Path.Combine(dataDir, "portfolio.db")}"));
+services.AddDbContext<PortfolioDb>((provider, o) =>
+{
+    var database = provider.GetRequiredService<IConfiguration>()["DATABASE_URL"];
+    if (string.IsNullOrEmpty(database)) throw new InvalidOperationException("Set DATABASE_URL to a PostgreSQL connection link.");
+    o.UseNpgsql(PortfolioDb.ConnectionString(database), n => n.EnableRetryOnFailure()); // a sleeping database can refuse the first try
+});
 services.AddProblemDetails();
 services.AddHealthChecks();
 services.AddResponseCompression(o => o.EnableForHttps = true);
-// Keys live beside the database, so a restart doesn't sign the owner out.
-services.AddDataProtection().SetApplicationName("portfolio").PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDir, "keys")));
+services.AddDataProtection().SetApplicationName("portfolio").PersistKeysToDbContext<PortfolioDb>();
 
 services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
 {
@@ -65,21 +68,7 @@ using (var scope = app.Services.CreateScope())
 app.UseExceptionHandler();
 if (!app.Environment.IsDevelopment()) app.UseHsts();
 app.UseResponseCompression();
-app.Use((context, next) =>
-{
-    var h = context.Response.Headers;
-    h.ContentSecurityPolicy = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
-    h.XContentTypeOptions = "nosniff";
-    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
-    return next();
-});
-app.UseDefaultFiles();
-app.UseStaticFiles(new StaticFileOptions
-{
-    // Vite puts a content hash in every name under /assets, so those can be cached for good.
-    OnPrepareResponse = c => c.Context.Response.Headers.CacheControl =
-        c.Context.Request.Path.StartsWithSegments("/assets") ? "public,max-age=31536000,immutable" : "no-cache",
-});
+app.Use((context, next) => { context.Response.Headers.XContentTypeOptions = "nosniff"; return next(); });
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -87,7 +76,7 @@ app.UseRateLimiter();
 
 app.MapHealthChecks("/health");
 var api = app.MapGroup("/api");
-api.AddEndpointFilter(async (c, next) => { c.HttpContext.Response.Headers.CacheControl = "no-store"; return await next(c); });
+api.AddEndpointFilter((c, next) => { c.HttpContext.Response.Headers.CacheControl = "no-store"; return next(c); });
 
 api.MapGet("/session", (ClaimsPrincipal user, IConfiguration config) => new
 {
@@ -109,13 +98,18 @@ api.MapPost("/session", async (SignIn input, HttpContext context, IConfiguration
 
 api.MapDelete("/session", async (HttpContext context) => { await context.SignOutAsync(); return Results.NoContent(); });
 
-api.MapGet("/projects", async (PortfolioDb db, ClaimsPrincipal user) =>
+// The public list. The site's CDN keeps a copy and refreshes it in the background, so visitors
+// see projects at once even while this server sleeps. It must never include drafts.
+api.MapGet("/projects", async (PortfolioDb db, HttpContext context) =>
 {
-    var owner = user.Identity?.IsAuthenticated == true;
-    return await db.Projects.AsNoTracking().Where(p => p.Published || owner).OrderBy(p => p.SortOrder).ToListAsync();
+    var projects = await db.Projects.AsNoTracking().Where(p => p.Published).OrderBy(p => p.SortOrder).ToListAsync();
+    context.Response.Headers["CDN-Cache-Control"] = "max-age=60, stale-while-revalidate=2592000";
+    return projects;
 });
 
 var owned = api.MapGroup("").RequireAuthorization();
+
+owned.MapGet("/owner/projects", (PortfolioDb db) => db.Projects.AsNoTracking().OrderBy(p => p.SortOrder).ToListAsync());
 
 owned.MapPost("/projects", async (ProjectInput input, PortfolioDb db) =>
 {
@@ -152,7 +146,6 @@ owned.MapPut("/projects/order", async (List<Guid> ids, PortfolioDb db) =>
 owned.MapGet("/github", (string? url, GitHubImport github, CancellationToken stop) => github.ImportAsync(url, stop));
 
 api.MapFallback(() => Results.NotFound());
-app.MapFallbackToFile("index.html");
 await app.RunAsync();
 return 0;
 

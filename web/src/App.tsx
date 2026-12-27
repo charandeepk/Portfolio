@@ -35,8 +35,8 @@ function Built() {
       <dl>
         <div><dt>React</dt><dd>Draws every page you see, with the 3D model in three.js.</dd></div>
         <div><dt>Angular</dt><dd>Runs the project editor, as a web component that loads only when the owner opens it.</dd></div>
-        <div><dt>.NET 10</dt><dd>Serves the site and its API, with sign-in, validation, rate limits and automated tests.</dd></div>
-        <div><dt>SQLite</dt><dd>Stores the projects through Entity Framework Core migrations.</dd></div>
+        <div><dt>.NET 10</dt><dd>Runs the API behind the projects, with sign-in, validation, rate limits and automated tests.</dd></div>
+        <div><dt>PostgreSQL</dt><dd>Stores the projects through Entity Framework Core migrations.</dd></div>
       </dl>
     </section>
   );

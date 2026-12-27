@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { person } from './content';
 import { Cover } from './Cover';
+import { starter } from './starter';
 import { isPreview, store, type Project, type ProjectInput, type Session } from './store';
 
 interface EditorElement extends HTMLElement {
@@ -69,12 +70,25 @@ export function Projects() {
 
   const load = useCallback(async () => {
     try {
-      const [s, list] = await Promise.all([store.session(), store.list()]);
+      const s = await store.session();
+      setProjects(s.owner ? await store.listAll() : await store.list());
       setSession(s);
-      setProjects(list);
-    } catch (e) { setProjects((old) => old ?? []); setNotice((e as Error).message); }
+    } catch (e) { setProjects((old) => old ?? starter); setNotice((e as Error).message); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let settled = false;
+    // Visitors get the public list at once. The session answer can take a minute if the server was asleep.
+    const show = (list: Project[]) => setProjects((old) => (settled ? old : list));
+    const slow = setTimeout(() => show(starter), 1500);
+    store.list().then(show, () => show(starter)).finally(() => clearTimeout(slow));
+    store.session().then(async (s) => {
+      const all = s.owner && await store.listAll();
+      settled = Boolean(all);
+      if (all) setProjects(all);
+      setSession(s);
+    }).catch(() => { /* a visitor doesn't need to know that sign-in is unavailable */ });
+    return () => clearTimeout(slow);
+  }, []);
 
   async function attempt(work: () => Promise<unknown>, said: string) {
     try { await work(); setNotice(said); } catch (e) { setNotice((e as Error).message); }
@@ -90,9 +104,9 @@ export function Projects() {
   const restore = () => attempt(async () => {
     const { project: { id: _, ...input }, at } = undo!;
     setUndo(undefined);
-    const before = new Set((await store.list()).map((p) => p.id));
+    const before = new Set((await store.listAll()).map((p) => p.id));
     await store.add(input);
-    const ids = (await store.list()).map((p) => p.id);
+    const ids = (await store.listAll()).map((p) => p.id);
     const added = ids.find((id) => !before.has(id))!;
     await store.reorder(ids.filter((id) => id !== added).toSpliced(at, 0, added));
   }, 'Restored.');
@@ -108,7 +122,7 @@ export function Projects() {
         </div>
       </header>
 
-      {projects?.length === 0 && <p className="empty">{notice ? 'Projects can’t be shown right now.' : 'No projects are published yet.'}</p>}
+      {projects?.length === 0 && <p className="empty">No projects are published yet.</p>}
       <ul className="grid">
         {projects?.map((p, i) => (
           <li key={p.id}>
