@@ -64,7 +64,7 @@ canvas:active { cursor: grabbing; }
 .own { padding: clamp(24px, 4vw, 48px); background: var(--ink); color: #fff; border-radius: 8px; display: grid; gap: 28px; justify-items: start; }
 .own dl { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 48px; }
 .own dt { font: 750 clamp(27px, 3.6vw, 46px)/1.1 var(--display); font-stretch: 125%; margin-bottom: 12px; } .own dd { color: #e2ddd6; max-width: 46ch; }
-.own .result { font-size: clamp(18px, 2vw, 22px); font-weight: 700; }
+.own .result { margin-top: 12px; color: #fff; font-size: clamp(18px, 2vw, 22px); line-height: 1.35; font-weight: 700; }
 .own .button:focus-visible { outline-color: #fff; }
 .sites > p { margin-top: 10px; max-width: 60ch; color: var(--soft); }
 .sites ul { margin-top: 24px; border-bottom: 2px solid var(--ink); }

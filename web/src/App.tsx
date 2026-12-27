@@ -16,8 +16,7 @@ function Work() {
       </div>
       <div className="own">
         <h3>Features I built, live at Kaplan</h3>
-        <dl>{ownWork.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd></div>)}</dl>
-        <p className="result">{ownWork.result}</p>
+        <dl>{ownWork.features.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd>{f.result && <dd className="result">{f.result}</dd>}</div>)}</dl>
         <a className="button hot" href={ownWork.url} rel="noopener">See them on the live page</a>
       </div>
       <div className="sites">
