@@ -46,11 +46,7 @@ export function Hero() {
   }
 
   return (
-    <section className="hero" id="top">
-      <nav aria-label="Main">
-        <a className="mark" href="#top">{person.name}</a>
-        <a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
-      </nav>
+    <section className="hero">
       <div className="intro">
         <h1>Full stack developer, from the screen to the server</h1>
         <p>I’m {person.name}. I build and run web applications with React, Angular, ASP.NET Core and Azure, and support production releases every week at Kaplan in Bangalore.</p>

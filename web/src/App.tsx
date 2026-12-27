@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { history, kaplan, ownWork, person } from './content';
+import { Header } from './Header';
 import { Hero } from './Hero';
 import { Projects } from './Projects';
 
@@ -55,9 +56,9 @@ function Contact() {
         {person.github && <a className="button line" href={person.github}>GitHub</a>}
         <span role="status">{copied}</span>
       </p>
-      <footer><p>{person.name}, Bangalore, India</p><a href="#top">Back to top</a></footer>
+      <footer><p>{person.name}, Bangalore, India</p><a href="#top" onClick={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }}>Back to top</a></footer>
     </section>
   );
 }
 
-export const App = () => <><Hero /><main><Work /><Projects /><Built /></main><Contact /></>;
+export const App = () => <><Header /><Hero /><main><Work /><Projects /><Built /></main><Contact /></>;
