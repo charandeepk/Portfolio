@@ -67,13 +67,19 @@ export class ProjectEditor {
     return `Keep this under ${c.getError('maxlength').requiredLength} characters.`;
   }
 
-  addTag(event?: Event) {
+  addTag() {
     const box = this.tagBox().nativeElement;
     const tags = box.value.split(',').map((t) => t.trim().slice(0, 30)).filter(Boolean);
     if (!tags.length) return;
-    event?.preventDefault();
     this.stack.update((s) => [...new Set([...s, ...tags])].slice(0, 10));
     box.value = '';
+  }
+  /** A comma finishes a technology, typed or pasted. An Angular handler must not return false here: that cancels the key. */
+  splitTags(): void { if (this.tagBox().nativeElement.value.includes(',')) this.addTag(); }
+  hasLive(): boolean { const c = this.form.controls.liveUrl; return c.valid && c.value.trim() !== ''; }
+  setPicture(picture: string): void {
+    const original = this.project()?.visual;
+    this.form.controls.visual.setValue(picture === 'drawing' ? 'drawing' : original && original !== 'drawing' ? original : 'auto');
   }
   removeTag(tag: string) { this.stack.update((s) => s.filter((t) => t !== tag)); }
 

@@ -126,7 +126,7 @@ export function Projects() {
       <ul className="grid">
         {projects?.map((p, i) => (
           <li key={p.id}>
-            <Cover visual={p.visual} name={p.name} />
+            <Cover visual={p.visual} name={p.name} liveUrl={p.liveUrl} />
             <div className="text">
               <h3>{p.name}</h3>
               <p className="when">{[p.period, !p.published && 'Hidden from visitors'].filter(Boolean).join(' · ')}</p>

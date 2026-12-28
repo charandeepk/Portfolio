@@ -12,7 +12,7 @@ public class Project
     [MaxLength(300)] public string? RepoUrl { get; set; }
     [MaxLength(300)] public string? LiveUrl { get; set; }
 
-    /// <summary>Which drawing the card uses: "auto", "smote" or "shap".</summary>
+    /// <summary>The card's drawing: "auto", "smote" or "shap". A live link replaces it with a preview, unless this is "drawing".</summary>
     [MaxLength(20)] public string Visual { get; set; } = "auto";
 
     /// <summary>Drafts are returned to the signed-in owner only.</summary>
@@ -24,7 +24,7 @@ public record ProjectInput(
     string? Name, string? Summary, List<string>? Stack, string? Period,
     string? RepoUrl, string? LiveUrl, string? Visual, bool Published = true)
 {
-    static readonly string[] Visuals = ["auto", "smote", "shap"];
+    static readonly string[] Visuals = ["auto", "drawing", "smote", "shap"];
 
     public Dictionary<string, string[]> Validate()
     {

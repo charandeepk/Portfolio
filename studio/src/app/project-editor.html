@@ -40,8 +40,8 @@
           }
         </ul>
       }
-      <input #tagBox id="tag" placeholder="Type one and press Enter" autocomplete="off"
-        (keydown.enter)="$event.preventDefault(); addTag()" (keydown)="$event.key === ',' && addTag($event)" (blur)="addTag()" />
+      <input #tagBox id="tag" placeholder="Type one, then a comma or Enter" autocomplete="off"
+        (keydown.enter)="$event.preventDefault(); addTag()" (input)="splitTags()" (blur)="addTag()" />
     </div>
 
     <div class="two">
@@ -56,6 +56,17 @@
         <p class="err">{{ error('liveUrl') }}</p>
       </div>
     </div>
+
+    @if (hasLive()) {
+      <div class="field">
+        <label for="picture">Picture on the card</label>
+        <select id="picture" [value]="form.controls.visual.value === 'drawing' ? 'drawing' : 'live'" (change)="setPicture($any($event.target).value)">
+          <option value="live">Preview of the live page</option>
+          <option value="drawing">Drawing</option>
+        </select>
+        <p class="count">Some websites refuse to be shown inside another page. If the card stays blank, choose Drawing.</p>
+      </div>
+    }
 
     <label class="check"><input type="checkbox" formControlName="published" /> Show it to visitors</label>
   </div>

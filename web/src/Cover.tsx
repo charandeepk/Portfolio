@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Point = [number, number];
 /** A small seeded generator, so a drawing is the same on every visit. */
@@ -82,5 +82,33 @@ function Plates({ name }: { name: string }) {
   );
 }
 
-export const Cover = ({ visual, name }: { visual: string; name: string }) =>
-  visual === 'smote' ? <Smote /> : visual === 'shap' ? <Shap /> : <Plates name={name} />;
+/** The project's real page, shrunk to fit the card. The visitor's own browser loads it once the card is near the screen. */
+function LivePage({ url, name }: { url: string; name: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const watch = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    watch.observe(box.current!);
+    return () => watch.disconnect();
+  }, []);
+  // Narrow cards show the page's phone layout, wide ones its desktop layout.
+  const page = size.w < 420 ? 390 : 1280;
+  const scale = size.w / page;
+  return (
+    <div className="cover live" ref={box}>
+      {!loaded && <Plates name={name} />}
+      {size.w > 0 && <iframe src={url} title={`Preview of ${name}`} loading="lazy" tabIndex={-1} aria-hidden="true" sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)} style={{ width: page, height: size.h / scale, transform: `scale(${scale})`, opacity: loaded ? 1 : 0 }} />}
+      <a href={url} rel="noopener" aria-label={`Open ${name}`} />
+    </div>
+  );
+}
+
+function elsewhere(url: string) {
+  try { return new URL(url).origin !== location.origin; } catch { return false; } // a page can't preview itself
+}
+
+export const Cover = ({ visual, name, liveUrl }: { visual: string; name: string; liveUrl: string | null }) =>
+  liveUrl && visual !== 'drawing' && elsewhere(liveUrl) ? <LivePage key={liveUrl} url={liveUrl} name={name} />
+    : visual === 'smote' ? <Smote /> : visual === 'shap' ? <Shap /> : <Plates name={name} />;
