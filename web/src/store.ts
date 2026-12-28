@@ -10,8 +10,10 @@ export interface Store {
   session(): Promise<Session>;
   signIn(password: string): Promise<void>;
   signOut(): Promise<void>;
-  /** What visitors see. */
+  /** What visitors see, at once. It comes from the CDN, so it can be out of date. */
   list(): Promise<Project[]>;
+  /** What visitors see, straight from the server. It can take a minute if the server was asleep. */
+  latest(): Promise<Project[]>;
   /** Everything, drafts included. Owner only. */
   listAll(): Promise<Project[]>;
   add(p: ProjectInput): Promise<unknown>;
@@ -48,6 +50,7 @@ const server: Store = {
   signIn: (password) => call('/session', 'POST', { password }),
   signOut: () => call('/session', 'DELETE'),
   list: () => call('/projects'),
+  latest: () => call<Project[]>('/projects/latest').catch(() => call('/projects')),
   listAll: () => call('/owner/projects'),
   add: (p) => call('/projects', 'POST', p),
   update: (id, p) => call(`/projects/${id}`, 'PUT', p),

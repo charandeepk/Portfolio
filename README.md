@@ -56,6 +56,6 @@ Three services, each with a free plan. Sign in to all of them with GitHub.
 3. **This repository:** `vercel.json` holds the Render address, `portfolio-j73c.onrender.com`. Change it there if the API moves.
 4. **Vercel:** import this repository. `vercel.json` already holds the build settings.
 
-Vercel passes `/api` requests on to Render, so the browser sees one site. It also keeps a copy of the public project list and refreshes it in the background, so visitors see projects even while Render sleeps. If there is no copy yet, the site shows the projects in `web/src/starter.ts` until the API answers.
+Vercel passes `/api` requests on to Render, so the browser sees one site. It also keeps a copy of the public project list and refreshes it in the background, so visitors see projects even while Render sleeps. That copy can be old, so the site then asks for `/api/projects/latest`, which is never stored, and shows that. If there is no copy yet, the site shows the projects in `web/src/starter.ts` until the API answers.
 
 Never put the database link or password hash in the repository.

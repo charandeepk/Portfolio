@@ -102,10 +102,15 @@ api.MapDelete("/session", async (HttpContext context) => { await context.SignOut
 // see projects at once even while this server sleeps. It must never include drafts.
 api.MapGet("/projects", async (PortfolioDb db, HttpContext context) =>
 {
-    var projects = await db.Projects.AsNoTracking().Where(p => p.Published).OrderBy(p => p.SortOrder).ToListAsync();
     context.Response.Headers["CDN-Cache-Control"] = "max-age=60, stale-while-revalidate=2592000";
-    return projects;
+    return await Published(db);
 });
+
+// The same list, never stored. The site asks for it after showing the CDN's copy, which can be out of date.
+api.MapGet("/projects/latest", (PortfolioDb db) => Published(db));
+
+static Task<List<Project>> Published(PortfolioDb db) =>
+    db.Projects.AsNoTracking().Where(p => p.Published).OrderBy(p => p.SortOrder).ToListAsync();
 
 var owned = api.MapGroup("").RequireAuthorization();
 

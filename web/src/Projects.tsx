@@ -73,7 +73,7 @@ export function Projects() {
   const load = useCallback(async () => {
     try {
       const s = await store.session();
-      setProjects(s.owner ? await store.listAll() : await store.list());
+      setProjects(s.owner ? await store.listAll() : await store.latest());
       setSession(s);
     } catch (e) { setProjects((old) => old ?? starter); setNotice((e as Error).message); }
   }, []);
@@ -84,9 +84,9 @@ export function Projects() {
     const slow = setTimeout(() => show(starter), 1500);
     store.list().then(show, () => show(starter)).finally(() => clearTimeout(slow));
     store.session().then(async (s) => {
-      const all = s.owner && await store.listAll();
-      settled = Boolean(all);
-      if (all) setProjects(all);
+      const current = s.owner ? await store.listAll() : await store.latest();
+      settled = true;
+      setProjects(current);
       setSession(s);
     }).catch(() => { /* a visitor doesn't need to know that sign-in is unavailable */ });
     return () => clearTimeout(slow);
@@ -158,7 +158,7 @@ export function Projects() {
       <footer>
         <p role="status">{notice}{undo && <button className="link" onClick={restore}>Undo</button>}</p>
         {session.owner
-          ? <button className="link" onClick={() => attempt(() => store.signOut(), '')}>{isPreview ? 'View as a visitor' : 'Sign out'}</button>
+          ? <button className="link" onClick={() => attempt(async () => { await saves.current; await store.signOut(); }, '')}>{isPreview ? 'View as a visitor' : 'Sign out'}</button>
           : session.canSignIn && <button className="link" onClick={() => setSigning(true)}>Owner sign-in</button>}
       </footer>
 

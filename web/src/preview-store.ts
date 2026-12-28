@@ -17,6 +17,7 @@ export const previewStore: Store = {
   signIn: async () => { owner = true; },
   signOut: async () => { owner = false; },
   list: async () => projects.filter((p) => p.published),
+  latest: async () => projects.filter((p) => p.published),
   listAll: async () => projects,
   add: async (p: ProjectInput) => keep([...projects, { ...p, id: Math.random().toString(36).slice(2) }]),
   update: async (id, p) => keep(projects.map((x) => (x.id === id ? { ...p, id } : x))),

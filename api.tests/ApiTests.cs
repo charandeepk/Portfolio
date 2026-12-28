@@ -86,6 +86,7 @@ public sealed class ApiTests : IDisposable
         Assert.DoesNotContain(await List(Visitor()) ?? [], p => p.Name == "Secret");
         // The CDN stores this answer for everyone, so it can't differ for the owner.
         Assert.DoesNotContain(await List(c) ?? [], p => p.Name == "Secret");
+        Assert.DoesNotContain(await Visitor().GetFromJsonAsync<List<Project>>("/api/projects/latest") ?? [], p => p.Name == "Secret");
         Assert.Equal(HttpStatusCode.Unauthorized, (await Visitor().GetAsync("/api/owner/projects")).StatusCode);
     }
 
@@ -94,7 +95,7 @@ public sealed class ApiTests : IDisposable
     {
         var c = await Owner();
         Assert.True((await c.GetAsync("/api/projects")).Headers.Contains("CDN-Cache-Control"));
-        foreach (var path in new[] { "/api/session", "/api/owner/projects" })
+        foreach (var path in new[] { "/api/session", "/api/owner/projects", "/api/projects/latest" })
         {
             var r = await c.GetAsync(path);
             Assert.False(r.Headers.Contains("CDN-Cache-Control"));
