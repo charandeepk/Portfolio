@@ -4,6 +4,8 @@ Live at [charandeep.vercel.app](https://charandeep.vercel.app).
 
 A personal portfolio with a project editor built in. Visitors see the site. The owner signs in, presses **Add project**, pastes a GitHub link and saves.
 
+[![The home page: a 3D model of a web application in four layers, next to the words Full stack developer, from the screen to the server](docs/home.png)](https://charandeep.vercel.app)
+
 | Folder | What it is |
 | --- | --- |
 | `web` | The public site: React, TypeScript, Vite, three.js |
@@ -36,7 +38,7 @@ Run the tests with `dotnet test api.tests`.
 
 ## Change the content
 
-Name, links, work history and skills are in `web/src/content.ts`.. Projects are edited on the site itself. The resume is in `web/public/resume`: replace the PDF and the picture of it together.
+Name, links, work history and skills are in `web/src/content.ts`. Projects are edited on the site itself. The resume is in `web/public/resume`: replace the PDF and the picture of it together.
 
 ## Put it online for free
 
