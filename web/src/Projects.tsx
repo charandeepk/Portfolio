@@ -1,6 +1,8 @@
+import { arrayMove } from '@dnd-kit/sortable';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { person } from './content';
 import { Cover } from './Cover';
+import { SortableCard, SortableList } from './Sortable';
 import { starter } from './starter';
 import { isPreview, store, type Project, type ProjectInput, type Session } from './store';
 
@@ -94,12 +96,18 @@ export function Projects() {
     try { await work(); setNotice(said); } catch (e) { setNotice((e as Error).message); }
     await load();
   }
-  const move = (i: number, by: number) => {
-    const ids = projects!.map((p) => p.id);
-    [ids[i], ids[i + by]] = [ids[i + by], ids[i]];
+  /** Shows the new order at once, then saves it. Saves run one after another, so quick moves can't overwrite each other. */
+  const saves = useRef(Promise.resolve());
+  const arrange = (next: Project[]) => {
+    setProjects(next);
     setUndo(undefined);
-    void attempt(() => store.reorder(ids), 'Order saved.');
+    setNotice('Saving the order…');
+    saves.current = saves.current.then(() => store.reorder(next.map((p) => p.id))).then(
+      () => setNotice('Order saved.'),
+      async (e: Error) => { await load(); setNotice(e.message); },
+    );
   };
+  const move = (i: number, by: number) => arrange(arrayMove(projects!, i, i + by));
   const remove = (project: Project, at: number) => attempt(async () => { await store.remove(project.id); setUndo({ project, at }); }, `“${project.name}” was deleted.`);
   const restore = () => attempt(async () => {
     const { project: { id: _, ...input }, at } = undo!;
@@ -123,9 +131,9 @@ export function Projects() {
       </header>
 
       {projects?.length === 0 && <p className="empty">No projects are published yet.</p>}
-      <ul className="grid">
+      <SortableList items={projects ?? []} onChange={arrange}><ul className="grid">
         {projects?.map((p, i) => (
-          <li key={p.id}>
+          <SortableCard key={p.id} item={p} movable={session.owner && projects.length > 1}>
             <Cover visual={p.visual} name={p.name} liveUrl={p.liveUrl} />
             <div className="text">
               <h3>{p.name}</h3>
@@ -143,9 +151,9 @@ export function Projects() {
               <button onClick={() => move(i, 1)} disabled={i === projects.length - 1} aria-label={`Move ${p.name} later`}>Later</button>
               <button onClick={() => remove(p, i)} aria-label={`Delete ${p.name}`}>Delete</button>
             </div>}
-          </li>
+          </SortableCard>
         ))}
-      </ul>
+      </ul></SortableList>
 
       <footer>
         <p role="status">{notice}{undo && <button className="link" onClick={restore}>Undo</button>}</p>

@@ -109,6 +109,12 @@ dt { font-weight: 700; font-size: 17px; margin-bottom: 6px; } dd { color: var(--
 .projects .button:focus-visible, .projects :focus-visible { outline-color: #fff; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
 .grid > li { display: flex; flex-direction: column; background: #fff; color: var(--ink); border-radius: 10px; overflow: hidden; }
+.grid > li { position: relative; }
+.grid > .dragging { z-index: 5; box-shadow: 0 0 0 4px var(--hot), 0 24px 48px #000a; }
+.handle { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 10px; font: 600 15px var(--body); color: #fff; background: var(--ink); border: 0; border-radius: 6px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.handle:hover { background: #3a3531; } .dragging .handle { cursor: grabbing; background: var(--hot); color: var(--ink); }
+.handle svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; }
+.handle:focus-visible { outline-color: var(--hot) !important; }
 .cover { position: relative; height: 330px; background: var(--bone); }
 .cover svg { display: block; width: 100%; height: 100%; }
 .smote { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
