@@ -6,3 +6,4 @@ obj/
 .env
 web/public/studio/
 web/dist-preview/
+*.tsbuildinfo
