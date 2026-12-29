@@ -92,6 +92,25 @@ namespace Portfolio.Api.Migrations
 
                     b.ToTable("Projects");
                 });
+
+            modelBuilder.Entity("Portfolio.Api.Resume", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<byte[]>("Image")
+                        .HasColumnType("bytea");
+
+                    b.Property<byte[]>("Pdf")
+                        .HasColumnType("bytea");
+
+                    b.Property<Guid>("Version")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Resumes");
+                });
 #pragma warning restore 612, 618
         }
     }

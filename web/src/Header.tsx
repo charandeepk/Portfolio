@@ -4,7 +4,7 @@ import { person } from './content';
 const links = [['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['contact', 'Contact']];
 
 /** The banner that stays at the top of every screen. It marks the section being read. */
-export function Header({ showResume }: { showResume: () => void }) {
+export function Header({ showResume }: { showResume?: () => void }) {
   const [here, setHere] = useState('');
   useEffect(() => {
     const update = () => {
@@ -23,7 +23,7 @@ export function Header({ showResume }: { showResume: () => void }) {
       <nav aria-label="Main">
         {links.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={here === id ? 'location' : undefined}>{label}</a>)}
       </nav>
-      <button className="button hot small" onClick={showResume}>Resume</button>
+      {showResume && <button className="button hot small" onClick={showResume}>Resume</button>}
     </header>
   );
 }

@@ -36,7 +36,7 @@ Run the tests with `dotnet test api.tests`.
 
 ## Change the content
 
-Name, links, work history and skills are in `web/src/content.ts`.. Projects are edited on the site itself. The resume is in `web/public/resume`: replace the PDF and the picture of it together.
+Name, links, work history and skills are in `web/src/content.ts`.. Projects are edited on the site itself. So is the resume: sign in, open **Resume** and choose **Upload new version** or **Remove**. Until you do, the site shows the copy in `web/public/resume`.
 
 ## Put it online for free
 

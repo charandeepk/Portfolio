@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { awards, earlier, education, kaplan, ownWork, person } from './content';
+import { useEffect, useState } from 'react';
+import { awards, earlier, education, kaplan, ownWork, person, resume as shipped } from './content';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { Projects } from './Projects';
 import { Resume } from './Resume';
+import { store, type ResumeFiles, type Session } from './store';
 
 function Experience() {
   return (
@@ -70,7 +71,7 @@ function Built() {
   );
 }
 
-function Contact({ showResume }: { showResume: () => void }) {
+function Contact({ showResume }: { showResume?: () => void }) {
   const [copied, setCopied] = useState('');
   const copy = () => navigator.clipboard.writeText(person.email).then(() => setCopied('Copied'), () => setCopied('Select the address to copy it'));
   return (
@@ -79,7 +80,7 @@ function Contact({ showResume }: { showResume: () => void }) {
       <a className="email" href={`mailto:${person.email}`}>{person.email.split('@')[0]}<wbr />@{person.email.split('@')[1]}</a>
       <p className="actions">
         <button className="button" onClick={copy}>Copy email address</button>
-        <button className="button line" onClick={showResume}>View resume</button>
+        {showResume && <button className="button line" onClick={showResume}>View resume</button>}
         <a className="button line" href={person.linkedin}>LinkedIn</a>
         {person.github && <a className="button line" href={person.github}>GitHub</a>}
         <span role="status">{copied}</span>
@@ -90,15 +91,24 @@ function Contact({ showResume }: { showResume: () => void }) {
 }
 
 export function App() {
-  const [resume, setResume] = useState(false);
-  const show = () => setResume(true);
+  const [session, setSession] = useState<Session>({ owner: false, canSignIn: false });
+  const [reading, setReading] = useState(false);
+  const [resume, setResume] = useState<ResumeFiles | null>();
+  useEffect(() => {
+    let settled = false;
+    // As with projects: the CDN's copy at once, then the server's own answer.
+    store.resume().then((r) => { if (!settled) setResume(r); }, () => { /* the next answer may still come */ });
+    store.latestResume().then((r) => { settled = true; setResume(r); }, () => setResume((old) => (old === undefined ? shipped : old))); // no answer at all: show the site's own copy
+  }, []);
+  // After a removal only the owner still gets the buttons, to upload another.
+  const show = resume === null && !session.owner ? undefined : () => setReading(true);
   return (
     <>
       <Header showResume={show} />
       <Hero showResume={show} />
-      <main><Experience /><Projects /><Education /><Built /></main>
+      <main><Experience /><Projects session={session} setSession={setSession} /><Education /><Built /></main>
       <Contact showResume={show} />
-      {resume && <Resume close={() => setResume(false)} />}
+      {reading && <Resume files={resume} owner={session.owner} changed={setResume} close={() => setReading(false)} />}
     </>
   );
 }

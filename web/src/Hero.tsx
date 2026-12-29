@@ -3,7 +3,7 @@ import { layers, person } from './content';
 import type { Machine } from './machine';
 import { isPreview, store } from './store';
 
-export function Hero({ showResume }: { showResume: () => void }) {
+export function Hero({ showResume }: { showResume?: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const machine = useRef<Machine>(undefined);
   const labels = useRef<(HTMLLIElement | null)[]>([]);
@@ -50,7 +50,7 @@ export function Hero({ showResume }: { showResume: () => void }) {
       <div className="intro">
         <h1>Full stack developer, from the screen to the server</h1>
         <p>I’m {person.name}. I build and run web applications with React, Angular, ASP.NET Core and Azure, and support production releases every week at Kaplan in Bangalore.</p>
-        <p className="actions"><a className="button" href="#projects">See projects</a><button className="button line" onClick={showResume}>View resume</button></p>
+        <p className="actions"><a className="button" href="#projects">See projects</a>{showResume && <button className="button line" onClick={showResume}>View resume</button>}</p>
       </div>
       <div className={failed ? 'stage flat' : 'stage'}>
         <canvas ref={canvas} role="img" aria-label="A model of a web application as four stacked layers: a screen, a circuit board, storage discs and a finned base." />

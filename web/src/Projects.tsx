@@ -62,8 +62,7 @@ function SignIn({ done, close }: { done: () => void; close: () => void }) {
   );
 }
 
-export function Projects() {
-  const [session, setSession] = useState<Session>({ owner: false, canSignIn: false });
+export function Projects({ session, setSession }: { session: Session; setSession: (s: Session) => void }) {
   const [projects, setProjects] = useState<Project[]>();
   const [editing, setEditing] = useState<Project | null | undefined>();
   const [signing, setSigning] = useState(false);

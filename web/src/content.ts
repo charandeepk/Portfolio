@@ -50,5 +50,5 @@ export const education = [
   { what: 'SSC CBSE', where: 'Nandi International School', year: '2019', gpa: '8.30' },
 ];
 
-/** To update the resume, replace both files in web/public/resume. The image is what visitors preview. */
+/** The resume the site ships with, shown until the owner uploads or removes one on the site. The image is what visitors preview. */
 export const resume = { pdf: 'resume/Charandeep-K-resume.pdf', image: 'resume/resume.webp' };
