@@ -95,12 +95,69 @@ public sealed class ApiTests : IDisposable
     {
         var c = await Owner();
         Assert.True((await c.GetAsync("/api/projects")).Headers.Contains("CDN-Cache-Control"));
-        foreach (var path in new[] { "/api/session", "/api/owner/projects", "/api/projects/latest" })
+        foreach (var path in new[] { "/api/session", "/api/owner/projects", "/api/projects/latest", "/api/resume/latest" })
         {
             var r = await c.GetAsync(path);
             Assert.False(r.Headers.Contains("CDN-Cache-Control"));
             Assert.True(r.Headers.CacheControl!.NoStore);
         }
+    }
+
+    static readonly byte[] Pdf = [.. "%PDF-1.7 one"u8], Webp = [.. "RIFF0000WEBPVP8 "u8];
+    static Task<HttpResponseMessage> Upload(HttpClient c, byte[] pdf, byte[] image) => c.PutAsync("/api/resume", new MultipartFormDataContent
+    {
+        { new ByteArrayContent(pdf), "pdf", "cv.pdf" }, { new ByteArrayContent(image), "image", "cv.webp" },
+    });
+    static async Task<ResumeStatus> Status(HttpClient c, string path = "/api/resume/latest") => (await c.GetFromJsonAsync<ResumeStatus>(path))!;
+
+    [Fact]
+    public async Task Owner_can_upload_replace_and_remove_the_resume()
+    {
+        var (owner, visitor) = (await Owner(), Visitor());
+        Assert.Equal("original", (await Status(visitor)).State);
+
+        (await Upload(owner, Pdf, Webp)).EnsureSuccessStatusCode();
+        var first = await Status(visitor);
+        Assert.Equal("uploaded", first.State);
+        var file = await visitor.GetAsync($"/api/resume/{first.Version}/pdf");
+        Assert.Equal("application/pdf", file.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(Pdf, await file.Content.ReadAsByteArrayAsync());
+        Assert.Equal("image/webp", (await visitor.GetAsync($"/api/resume/{first.Version}/image")).Content.Headers.ContentType!.MediaType);
+
+        byte[] newer = [.. "%PDF-1.7 two"u8];
+        (await Upload(owner, newer, Webp)).EnsureSuccessStatusCode();
+        Assert.NotEqual(first.Version, (await Status(visitor)).Version);
+        Assert.Equal(newer, await visitor.GetByteArrayAsync($"/api/resume/{first.Version}/pdf"));
+
+        (await owner.DeleteAsync("/api/resume")).EnsureSuccessStatusCode();
+        Assert.Equal("removed", (await Status(visitor, "/api/resume")).State);
+        foreach (var part in new[] { "pdf", "image" })
+        {
+            var gone = await visitor.GetAsync($"/api/resume/{first.Version}/{part}");
+            Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+            Assert.False(gone.Headers.Contains("CDN-Cache-Control"));
+        }
+        (await Upload(owner, Pdf, Webp)).EnsureSuccessStatusCode();
+        Assert.Equal("uploaded", (await Status(visitor)).State);
+    }
+
+    [Fact]
+    public async Task Visitors_cannot_change_the_resume()
+    {
+        var c = Visitor();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Upload(c, Pdf, Webp)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await c.DeleteAsync("/api/resume")).StatusCode);
+        Assert.Equal("original", (await Status(c)).State);
+    }
+
+    [Fact]
+    public async Task Files_that_are_not_a_resume_are_refused()
+    {
+        var c = await Owner();
+        Assert.Equal(HttpStatusCode.BadRequest, (await Upload(c, [.. "<html>"u8], Webp)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Upload(c, Pdf, [.. "<svg>"u8])).StatusCode);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await Upload(c, [.. Pdf, .. new byte[Resume.MaxBytes]], Webp)).StatusCode);
+        Assert.Equal("original", (await Status(c)).State);
     }
 
     [Fact]

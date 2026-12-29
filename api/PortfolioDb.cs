@@ -8,6 +8,9 @@ public class PortfolioDb(DbContextOptions<PortfolioDb> options) : DbContext(opti
 {
     public DbSet<Project> Projects => Set<Project>();
 
+    /// <summary>Holds at most one row. See <see cref="Resume"/>.</summary>
+    public DbSet<Resume> Resumes => Set<Resume>();
+
     /// <summary>The keys that protect the sign-in cookie. Free hosts wipe their disk, so they live here.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 

@@ -152,11 +152,12 @@ dialog { color: var(--ink); border: 0; padding: 0; } dialog::backdrop { backgrou
 .projects dialog :focus-visible { outline-color: var(--ink); }
 
 .resume { margin: auto; width: min(900px, calc(100vw - 24px)); max-width: none; height: calc(100dvh - 24px); max-height: none; border-radius: 10px; overflow: hidden; }
-.resume > div { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.resume > div { height: 100%; display: flex; flex-direction: column; }
 .resume header { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 24px; background: var(--ink); color: #fff; } .resume h2 { flex: 1; max-width: none; font-size: 20px; }
 .resume .button:focus-visible, .close:focus-visible { outline-color: #fff; }
 .close { width: 48px; height: 48px; padding: 0; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; } .close svg { width: 22px; stroke: currentColor; stroke-width: 2.4; vertical-align: middle; }
-.page { overflow: auto; background: #d9d5cf; padding: clamp(8px, 2vw, 24px); } .page img { display: block; width: 100%; height: auto; background: #fff; }
+.manage { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 24px; } .manage p { flex: 1 1 240px; font-size: 15px; } .manage .button:focus-visible { outline-color: var(--ink); }
+.page { flex: 1; min-height: 0; overflow: auto; background: #d9d5cf; padding: clamp(8px, 2vw, 24px); } .page img { display: block; width: 100%; height: auto; background: #fff; }
 
 .built { background: var(--bone); display: grid; gap: clamp(28px, 4vw, 48px); }
 .built dt { font: 750 20px/1.2 var(--display); font-stretch: 122%; } .built dl > div { border-top: 3px solid var(--ink); padding-top: 16px; }

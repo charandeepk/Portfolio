@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Api;
 
@@ -112,6 +113,33 @@ api.MapGet("/projects/latest", (PortfolioDb db) => Published(db));
 static Task<List<Project>> Published(PortfolioDb db) =>
     db.Projects.AsNoTracking().Where(p => p.Published).OrderBy(p => p.SortOrder).ToListAsync();
 
+// Which resume to show. Cached like the project list, with the same uncached twin.
+api.MapGet("/resume", async (PortfolioDb db, HttpContext context) =>
+{
+    context.Response.Headers["CDN-Cache-Control"] = "max-age=60, stale-while-revalidate=2592000";
+    return await CurrentResume(db);
+});
+api.MapGet("/resume/latest", (PortfolioDb db) => CurrentResume(db));
+
+static async Task<ResumeStatus> CurrentResume(PortfolioDb db) =>
+    await db.Resumes.Select(r => new ResumeStatus(r.Pdf == null ? "removed" : "uploaded", r.Version)).SingleOrDefaultAsync()
+    ?? new ResumeStatus("original", null);
+
+// The version only keeps caches apart. An old link gives the current file, so it can't bring back a replaced one.
+api.MapGet("/resume/{version:guid}/pdf", async (PortfolioDb db, HttpContext context) =>
+{
+    if (await db.Resumes.Select(r => r.Pdf).SingleOrDefaultAsync() is not { } pdf) return Results.NotFound();
+    context.Response.Headers["CDN-Cache-Control"] = "max-age=60, stale-while-revalidate=2592000";
+    context.Response.Headers.ContentDisposition = "inline; filename=\"Charandeep-K-resume.pdf\"";
+    return Results.Bytes(pdf, "application/pdf");
+});
+api.MapGet("/resume/{version:guid}/image", async (PortfolioDb db, HttpContext context) =>
+{
+    if (await db.Resumes.Select(r => r.Image).SingleOrDefaultAsync() is not { } image) return Results.NotFound();
+    context.Response.Headers["CDN-Cache-Control"] = "max-age=60, stale-while-revalidate=2592000";
+    return Results.Bytes(image, Resume.ImageType(image));
+});
+
 var owned = api.MapGroup("").RequireAuthorization();
 
 owned.MapGet("/owner/projects", (PortfolioDb db) => db.Projects.AsNoTracking().OrderBy(p => p.SortOrder).ToListAsync());
@@ -147,6 +175,34 @@ owned.MapPut("/projects/order", async (List<Guid> ids, PortfolioDb db) =>
     await db.SaveChangesAsync();
     return Results.NoContent();
 });
+
+owned.MapPut("/resume", async (IFormFile pdf, IFormFile image, PortfolioDb db) =>
+{
+    if (pdf.Length > Resume.MaxBytes || image.Length > Resume.MaxBytes)
+        return Results.Problem("Use a PDF of 5 MB or less.", statusCode: 413);
+    var (document, picture) = (await Read(pdf), await Read(image));
+    if (Resume.Problem(document, picture) is { } problem) return Results.Problem(problem, statusCode: 400);
+    return Results.Ok(await SaveResume(db, document, picture));
+})
+.DisableAntiforgery() // the sign-in cookie is SameSite=Strict, so other sites can't send this
+.WithMetadata(new RequestSizeLimitAttribute(2 * Resume.MaxBytes + 64 * 1024));
+
+owned.MapDelete("/resume", async (PortfolioDb db) => Results.Ok(await SaveResume(db, null, null)));
+
+static async Task<byte[]> Read(IFormFile file)
+{
+    using var memory = new MemoryStream((int)file.Length);
+    await file.CopyToAsync(memory);
+    return memory.ToArray();
+}
+
+static async Task<ResumeStatus> SaveResume(PortfolioDb db, byte[]? pdf, byte[]? image)
+{
+    var resume = await db.Resumes.FindAsync(Resume.TheOnlyId) ?? db.Add(new Resume()).Entity;
+    (resume.Version, resume.Pdf, resume.Image) = (Guid.NewGuid(), pdf, image);
+    await db.SaveChangesAsync();
+    return new(pdf is null ? "removed" : "uploaded", resume.Version);
+}
 
 owned.MapGet("/github", (string? url, GitHubImport github, CancellationToken stop) => github.ImportAsync(url, stop));
 
